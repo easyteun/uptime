@@ -1,19 +1,53 @@
 {
   "_uitleg": "Elke regel is één check. Een check is goed bij status 200 op hetzelfde domein, binnen 20 seconden. Toevoegen of weghalen = deze lijst aanpassen. challengeOk: een challenge van Vercel Bot Protection telt ook als bereikbaar.",
   "checks": [
-    { "naam": "SkillHub", "url": "https://www.skillhub.pm/", "challengeOk": true, "_noot": "Bot Protection staat aan: een challenge van Vercel telt als bereikbaar. De database achter SkillHub dekt de Supabase-check." },
-    { "naam": "zazeno.com", "url": "https://zazeno.com/" },
-    { "naam": "LGTU", "url": "https://zazeno.com/lgtu/" },
-    { "naam": "Weniger", "url": "https://zazeno.com/weniger/" },
-    { "naam": "Meetlat", "url": "https://zazeno.com/meetlat/" },
-    { "naam": "teunsomers.com", "url": "https://www.teunsomers.com/" },
-    { "naam": "Inhue", "url": "https://inhue.app/" },
-    { "naam": "Proef", "url": "https://proef-zazeno.vercel.app/", "_noot": "toegangspagina, zonder cookie" },
+    {
+      "naam": "SkillHub",
+      "url": "https://www.skillhub.pm/",
+      "challengeOk": true,
+      "_noot": "Bot Protection staat aan: een challenge van Vercel telt als bereikbaar. De database achter SkillHub dekt de Supabase-check."
+    },
+    {
+      "naam": "zazeno.com",
+      "url": "https://zazeno.com/"
+    },
+    {
+      "naam": "LGTU",
+      "url": "https://zazeno.com/lgtu/"
+    },
+    {
+      "naam": "Weniger",
+      "url": "https://zazeno.com/weniger/"
+    },
+    {
+      "naam": "Meetlat",
+      "url": "https://zazeno.com/meetlat/"
+    },
+    {
+      "naam": "teunsomers.com",
+      "url": "https://www.teunsomers.com/"
+    },
+    {
+      "naam": "Inhue",
+      "url": "https://inhue.app/"
+    },
+    {
+      "naam": "Proef",
+      "url": "https://proef-zazeno.vercel.app/",
+      "_noot": "toegangspagina, zonder cookie"
+    },
     {
       "naam": "Supabase Curator",
       "url": "https://itbxawvbrheygbpxstco.supabase.co/rest/v1/domains?select=slug&limit=1",
-      "headers": { "apikey": "sb_publishable_-lXvigY6br1j9OmUy4Ocng_zma7TgoA", "Accept-Profile": "core" },
+      "headers": {
+        "apikey": "sb_publishable_-lXvigY6br1j9OmUy4Ocng_zma7TgoA",
+        "Accept-Profile": "core"
+      },
       "_noot": "leest één rij uit de database (curatiekern, SkillHub en Proef). Een 402 betekent: egress-limiet, project beperkt. De sleutel is de publishable key, openbaar bedoeld."
+    },
+    {
+      "naam": "Test van de melding (mag weg)",
+      "url": "https://zazeno.com/deze-pagina-bestaat-niet-meldingstest"
     }
   ]
 }
