@@ -44,10 +44,6 @@
         "Accept-Profile": "core"
       },
       "_noot": "leest één rij uit de database (curatiekern, SkillHub en Proef). Een 402 betekent: egress-limiet, project beperkt. De sleutel is de publishable key, openbaar bedoeld."
-    },
-    {
-      "naam": "Test van de melding (mag weg)",
-      "url": "https://zazeno.com/deze-pagina-bestaat-niet-meldingstest"
     }
   ]
 }
