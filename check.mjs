@@ -17,7 +17,7 @@ const TOKEN = process.env.GITHUB_TOKEN;
 
 const { checks } = JSON.parse(await readFile(new URL("./sites.json", import.meta.url), "utf8"));
 
-async function check({ url, headers = {} }) {
+async function check({ url, headers = {}, challengeOk = false }) {
   const start = Date.now();
   try {
     const res = await fetch(url, {
@@ -29,8 +29,11 @@ async function check({ url, headers = {} }) {
     const ms = Date.now() - start;
     const zelfdeHost = new URL(res.url).host === new URL(url).host;
     const vercel = [res.headers.get("x-vercel-error"), res.headers.get("x-vercel-mitigated")].filter(Boolean).join(", ");
-    const ok = res.status === 200 && zelfdeHost;
-    const reden = ok ? "" : !zelfdeHost ? `doorgestuurd naar ${res.url}` : `status ${res.status}${vercel ? ` (${vercel})` : ""}`;
+    // Achter Vercel Bot Protection krijgt een script een challenge. Die komt van Vercel zelf,
+    // dus het domein en het project antwoorden; of de pagina zelf werkt, zie je dan niet.
+    const challenge = challengeOk && (res.headers.get("x-vercel-mitigated") ?? "").includes("challenge");
+    const ok = (res.status === 200 || challenge) && zelfdeHost;
+    const reden = ok ? (challenge ? "challenge van Bot Protection, telt als bereikbaar" : "") : !zelfdeHost ? `doorgestuurd naar ${res.url}` : `status ${res.status}${vercel ? ` (${vercel})` : ""}`;
     return { ok, status: res.status, ms, reden };
   } catch (err) {
     const reden = err?.name === "TimeoutError" ? `geen antwoord binnen ${TIMEOUT_MS / 1000} s` : `${err?.cause?.code ?? err?.name}: ${err?.cause?.message ?? err?.message}`;
@@ -55,14 +58,14 @@ for (const r of resultaten) r.plat = !r.eerste.ok && !r.tweede?.ok;
 for (const r of resultaten) {
   const laatste = r.tweede ?? r.eerste;
   const teken = r.plat ? "PLAT" : r.eerste.ok ? "ok  " : "hik ";
-  console.log(`${teken} ${r.naam.padEnd(18)} ${String(laatste.status).padStart(3)} ${String(laatste.ms).padStart(6)} ms ${r.plat ? laatste.reden : !r.eerste.ok ? `(eerst: ${r.eerste.reden})` : ""}`);
+  console.log(`${teken} ${r.naam.padEnd(18)} ${String(laatste.status).padStart(3)} ${String(laatste.ms).padStart(6)} ms ${r.plat || laatste.ok ? laatste.reden : ""}${!r.plat && !r.eerste.ok ? ` (eerst: ${r.eerste.reden})` : ""}`);
 }
 
 const plat = resultaten.filter((r) => r.plat);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   const { appendFile } = await import("node:fs/promises");
-  const rijen = resultaten.map((r) => { const l = r.tweede ?? r.eerste; return `| ${r.plat ? "❌" : "✅"} | ${r.naam} | ${l.status} | ${l.ms} ms | ${r.plat ? l.reden : ""} |`; });
+  const rijen = resultaten.map((r) => { const l = r.tweede ?? r.eerste; return `| ${r.plat ? "❌" : "✅"} | ${r.naam} | ${l.status} | ${l.ms} ms | ${l.reden} |`; });
   await appendFile(process.env.GITHUB_STEP_SUMMARY, ["| | Site | Status | Tijd | Reden |", "|---|---|---|---|---|", ...rijen, ""].join("\n"));
 }
 
