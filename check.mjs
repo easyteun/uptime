@@ -6,6 +6,7 @@
 // node check.mjs --droog    -> alleen checken en tonen, niets op GitHub
 
 import { readFile } from "node:fs/promises";
+import { resolveTxt } from "node:dns/promises";
 
 const DROOG = process.argv.includes("--droog");
 const TIMEOUT_MS = 20_000;
@@ -17,7 +18,26 @@ const TOKEN = process.env.GITHUB_TOKEN;
 
 const { checks } = JSON.parse(await readFile(new URL("./sites.json", import.meta.url), "utf8"));
 
-async function check({ url, headers = {}, challengeOk = false }) {
+// DNS-check (maildomeinen): het eerste naam uit `dns` met een TXT-record dat `bevat` bevat, telt.
+// Een subdomein zonder eigen DMARC erft die van het hoofddomein, daarom mag `dns` een lijst zijn.
+async function dnsCheck({ dns, bevat }) {
+  const start = Date.now();
+  for (const naam of [].concat(dns)) {
+    try {
+      const txt = (await resolveTxt(naam)).map((r) => r.join(""));
+      const hit = txt.find((t) => t.includes(bevat));
+      if (hit) {
+        const p = hit.match(/\bp=(\w+)/)?.[1];
+        return { ok: true, status: "dns", ms: Date.now() - start, reden: `${naam}${bevat.startsWith("v=DMARC1") && p ? `, p=${p}` : ""}` };
+      }
+    } catch {}
+  }
+  return { ok: false, status: "dns", ms: Date.now() - start, reden: `geen TXT met "${bevat}" op ${[].concat(dns).join(" of ")}` };
+}
+
+async function check(c) {
+  if (c.dns) return dnsCheck(c);
+  const { url, headers = {}, challengeOk = false } = c;
   const start = Date.now();
   try {
     const res = await fetch(url, {
@@ -101,12 +121,12 @@ for (const r of resultaten) {
         body: [
           `@${MELDEN_AAN} **${r.naam}** antwoordt niet goed, twee keer op rij (${tijd}).`,
           "",
-          `- Adres: ${r.url}`,
+          `- Adres: ${r.url ?? [].concat(r.dns).join(" of ")}`,
           `- Eerste check: ${r.eerste.reden}`,
           `- Tweede check, ${PAUZE_MS / 1000} s later: ${l.reden}`,
           `- Run: ${run}`,
           "",
-          "Waar kijken: status 402 bij Supabase = egress-limiet; `x-vercel-error` met PAYMENT of PAUSED = Vercel-budget of project gepauzeerd; 5xx = de site zelf.",
+          "Waar kijken: een DNS-check (SPF, DKIM, DMARC) = het record is weg of veranderd bij de registrar (one.com, of waar het domein staat); zonder die records komt mail in spam of wordt hij geweigerd. Status 402 bij Supabase = egress-limiet; `x-vercel-error` met PAYMENT of PAUSED = Vercel-budget of project gepauzeerd; 5xx = de site zelf.",
           "Dit issue sluit vanzelf zodra de site weer antwoordt.",
         ].join("\n"),
       }),

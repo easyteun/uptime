@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Elke regel is één check. Een check is goed bij status 200 op hetzelfde domein, binnen 20 seconden. Toevoegen of weghalen = deze lijst aanpassen. challengeOk: een challenge van Vercel Bot Protection telt ook als bereikbaar.",
+  "_uitleg": "Elke regel is één check. Een check is goed bij status 200 op hetzelfde domein, binnen 20 seconden. Een regel met dns is goed als een van die namen een TXT-record heeft met de tekst uit bevat (maildomeinen: SPF, DKIM, DMARC). Toevoegen of weghalen = deze lijst aanpassen. challengeOk: een challenge van Vercel Bot Protection telt ook als bereikbaar.",
   "checks": [
     { "naam": "SkillHub", "url": "https://www.skillhub.pm/", "challengeOk": true, "_noot": "Bot Protection staat aan: een challenge van Vercel telt als bereikbaar. De database achter SkillHub dekt de Supabase-check." },
     { "naam": "zazeno.com", "url": "https://zazeno.com/" },
@@ -9,6 +9,12 @@
     { "naam": "teunsomers.com", "url": "https://www.teunsomers.com/" },
     { "naam": "Inhue", "url": "https://inhue.app/" },
     { "naam": "Proef", "url": "https://proef-zazeno.vercel.app/", "_noot": "toegangspagina, zonder cookie" },
+    { "naam": "Mail zazeno DMARC", "dns": ["_dmarc.mail.zazeno.com", "_dmarc.zazeno.com"], "bevat": "v=DMARC1", "_noot": "mail.zazeno.com erft DMARC van zazeno.com (p=reject, van one.com, laten staan)." },
+    { "naam": "Mail zazeno DKIM", "dns": "resend._domainkey.mail.zazeno.com", "bevat": "p=MIG", "_noot": "DKIM-sleutel van Resend." },
+    { "naam": "Mail zazeno SPF", "dns": "send.mail.zazeno.com", "bevat": "v=spf1", "_noot": "Return-path van Resend (CNAME naar Resend)." },
+    { "naam": "Mail SkillHub DMARC", "dns": ["_dmarc.mail.skillhub.pm", "_dmarc.skillhub.pm"], "bevat": "v=DMARC1" },
+    { "naam": "Mail SkillHub DKIM", "dns": "resend._domainkey.mail.skillhub.pm", "bevat": "p=MIG", "_noot": "DKIM-sleutel van Resend." },
+    { "naam": "Mail SkillHub SPF", "dns": "send.mail.skillhub.pm", "bevat": "v=spf1", "_noot": "Return-path van Resend." },
     {
       "naam": "Supabase curatiekern",
       "url": "https://itbxawvbrheygbpxstco.supabase.co/rest/v1/domains?select=slug&limit=1",
