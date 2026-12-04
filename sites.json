@@ -14,6 +14,12 @@
       "url": "https://itbxawvbrheygbpxstco.supabase.co/rest/v1/domains?select=slug&limit=1",
       "headers": { "apikey": "sb_publishable_-lXvigY6br1j9OmUy4Ocng_zma7TgoA", "Accept-Profile": "core" },
       "_noot": "leest één rij uit de database (curatiekern, SkillHub en Proef). Een 402 betekent: egress-limiet, project beperkt. De sleutel is de publishable key, openbaar bedoeld."
+    },
+    {
+      "naam": "Supabase Meetlat",
+      "url": "https://olbwusczwyrljodxqrmu.supabase.co/rest/v1/rpc/ping",
+      "headers": { "apikey": "sb_publishable_uzxC7K8UFeCaR5OX2DyMsw_w9xw2tqF" },
+      "_noot": "roept public.ping() aan: geeft alleen true, leest geen tabel, telt geen scan en schrijft niets. Houdt het gratis project wakker (pauze na 7 dagen zonder verkeer). 402 = egress-limiet, 540 of geen antwoord = gepauzeerd. Publishable key, openbaar bedoeld."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # uptime
 
-Bereikbaarheidscheck voor de sites van studio zazeno en teunsomers.com, plus de Supabase-database.
+Bereikbaarheidscheck voor de sites van studio zazeno en teunsomers.com, plus de Supabase-databases (Curator en Meetlat). De Meetlat-check houdt die database ook wakker: het gratis plan pauzeert een project na 7 dagen zonder verkeer.
 
 - **Wat:** elk uur vraagt `check.mjs` elke regel uit `sites.json` op. Goed = status 200 op hetzelfde domein binnen 20 seconden.
 - **Geen vals alarm:** faalt een check, dan kijkt hij 90 seconden later opnieuw. Pas twee keer fout op rij telt als storing.
