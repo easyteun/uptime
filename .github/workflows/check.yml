@@ -48,7 +48,8 @@ jobs:
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Ruim boven het uur: telt pas na de wachttijd, maar zonder wachttijd slaapt deze job zelf.
+    timeout-minutes: 65
     # De wachttijd van deze omgeving houdt de run vast zonder runner (dus zonder minuten).
     environment: wachten
     permissions:
