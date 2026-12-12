@@ -1,14 +1,14 @@
 name: Bereikbaarheid
 
-# Elk uur een check. GitHub slaat geplande runs in drukke uren vaak over
+# Elke 4 uur een check. GitHub slaat geplande runs in drukke uren vaak over
 # (in december 2026 maar 2 tot 3 per dag), dus de cron is alleen een vangnet.
 # Wat het ritme houdt, is de ketting: na elke check wacht de job `volgende`
-# een uur in de omgeving `wachten` (wachttijd 55 minuten, Settings > Environments)
+# 4 uur in de omgeving `wachten` (wachttijd 235 minuten, Settings > Environments)
 # en start dan deze workflow opnieuw via workflow_dispatch.
 
 on:
   schedule:
-    - cron: "7 * * * *"   # vangnet: start de ketting opnieuw als die ooit breekt
+    - cron: "7 */4 * * *"   # vangnet: start de ketting opnieuw als die ooit breekt
   workflow_dispatch:
   pull_request:
   push:
@@ -48,22 +48,23 @@ jobs:
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     needs: check
     runs-on: ubuntu-latest
-    # Ruim boven het uur: telt pas na de wachttijd, maar zonder wachttijd slaapt deze job zelf.
-    timeout-minutes: 65
+    # Ruim boven 4 uur: telt pas na de wachttijd, maar zonder (of met een kortere) wachttijd
+    # slaapt deze job zelf. GitHub staat per job hooguit 6 uur toe.
+    timeout-minutes: 250
     # De wachttijd van deze omgeving houdt de run vast zonder runner (dus zonder minuten).
     environment: wachten
     permissions:
       actions: write
     steps:
-      - name: Aanvullen tot een uur na de vorige check
-        # Vangnet als de wachttijd ontbreekt of korter is: nooit vaker dan eens per uur.
+      - name: Aanvullen tot 4 uur na de vorige check
+        # Vangnet als de wachttijd ontbreekt of korter is: nooit vaker dan eens per 4 uur.
         env:
           START: ${{ needs.check.outputs.start }}
         run: |
           start="${START:-$(date +%s)}"
-          rest=$(( start + 3540 - $(date +%s) ))
+          rest=$(( start + 14340 - $(date +%s) ))
           if [ "$rest" -gt 0 ]; then
-            echo "Nog $rest seconden tot het uur om is."
+            echo "Nog $rest seconden tot de 4 uur om zijn."
             sleep "$rest"
           fi
       - name: Volgende check starten
