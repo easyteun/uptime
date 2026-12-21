@@ -1,6 +1,6 @@
 # uptime
 
-Bereikbaarheidscheck voor de sites van studio zazeno en teunsomers.com, de Supabase-databases (curatiekern en Meetlat) en de DNS van de maildomeinen (SPF, DKIM en DMARC van `mail.zazeno.com` en `mail.skillhub.pm`). De Meetlat-check houdt die database ook wakker: het gratis plan pauzeert een project na 7 dagen zonder verkeer.
+Bereikbaarheidscheck voor de sites van studio zazeno en teunsomers.com, de Supabase-databases (curatiekern en Meetlat) en de DNS van de maildomeinen (SPF, DKIM en DMARC van `mail.zazeno.com`, `mail.skillhub.pm` en `mail.zaffo.app`). De Meetlat-check houdt die database ook wakker: het gratis plan pauzeert een project na 7 dagen zonder verkeer.
 
 - **Wat:** elke 4 uur vraagt `check.mjs` elke regel uit `sites.json` op. Goed = status 200 op hetzelfde domein binnen 20 seconden.
 - **Geen vals alarm:** faalt een check, dan kijkt hij 90 seconden later opnieuw. Pas twee keer fout op rij telt als storing.
